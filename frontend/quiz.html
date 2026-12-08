@@ -1,0 +1,11 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kiểm tra · AEL Research</title><meta name="theme-color" content="#173b67"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="css/style.css">
+<header id="h"></header><main><a href="index.html">← Quay lại</a><div class="card"><h2 id="t">Đang tải...</h2><div id="f"></div><button id="sb" onclick="done()" hidden>Nộp bài (chỉ nộp một lần)</button><p id="m"></p></div></main><script src="js/config.js"></script><script src="js/app.js"></script><script src="js/guard.js"></script>
+<script>const u=need(),k=new URLSearchParams(location.search).get('t')||'pre';let items=[];
+(async()=>{const r=await api({a:'next',mode:'quiz',k});if(r.error){$('t').textContent='Không thể làm bài';$('m').innerHTML='<span class="bad">'+esc(r.error)+'</span>';return}
+items=r.items;$('t').textContent=(QN[k]||'Kiểm tra')+' (không dùng AI, không tra cứu)';
+$('f').innerHTML=items.map((x,n)=>'<p><b>Câu '+(n+1)+'</b> <small>'+SK[x.s]+'</small></p><pre>'+esc(x.q)+'</pre>'+(x.s=='l'?'<p><button class="g" id="pl'+n+'" onclick="play('+n+')">🔊 Nghe (còn 2 lượt)</button></p>':'')+x.o.map((o,j)=>'<label><input type="radio" name="q'+n+'" value="'+j+'" style="width:auto"> '+esc(o)+'</label><br>').join('')).join('');$('sb').hidden=false})();
+const pc={};function play(n){pc[n]=(pc[n]||0)+1;say(items[n].u);const b=$('pl'+n),left=2-pc[n];b.textContent='🔊 Nghe (còn '+left+' lượt)';if(left<=0)b.disabled=true}
+async function done(){const a={};items.forEach((x,n)=>{const v=document.querySelector('input[name=q'+n+']:checked');if(v)a[x.i]=+v.value});
+ const miss=items.length-Object.keys(a).length;if(miss&&!confirm('Còn '+miss+' câu chưa trả lời. Vẫn nộp bài?'))return;
+ $('sb').disabled=true;const r=await api({a:'submit',ans:a});if(r.error){$('m').innerHTML='<span class="bad">'+esc(r.error)+'</span>';$('sb').disabled=false;return}
+ $('sb').hidden=true;$('m').innerHTML='Đã nộp. Điểm: <b>'+r.pc+'%</b> · Từ vựng '+f(r.by.v)+'% · Ngữ pháp '+f(r.by.g)+'% · Nghe '+f(r.by.l)+'%. <a href="index.html">Về trang học</a>'}</script></html>
